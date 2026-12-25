@@ -1,8 +1,18 @@
-export * from './user.types';
-export * from './project.types';
-export * from './ticket.types';
-export * from './invitation.types';
-export * from './activity.types';
-export * from './comment.types';
-export * from './express.types';
-export * from './api.types';
+export interface User {
+  id: string
+  name: string
+  email: string
+  password_hash: string
+  role: string
+  created_at: string
+  updated_at: string
+}
+
+export interface PublicUser {
+  id: string
+  name: string
+  email: string
+  role: string
+  created_at: string
+  updated_at: string
+}

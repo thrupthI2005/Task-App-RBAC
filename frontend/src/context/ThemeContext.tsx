@@ -12,12 +12,11 @@ const ThemeContext = createContext<ThemeContextValue | null>(null)
 const THEME_STORAGE_KEY = 'themePreference'
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>('light')
+  const [theme, setThemeState] = useState<Theme>('dark')
 
   useEffect(() => {
-    const stored = localStorage.getItem(THEME_STORAGE_KEY) as Theme | null
-    const prefersDark = window.matchMedia?.('(prefers-color-scheme: dark)').matches
-    const initialTheme = stored ?? (prefersDark ? 'dark' : 'light')
+    const storedTheme = localStorage.getItem(THEME_STORAGE_KEY) as Theme | null
+    const initialTheme = storedTheme === 'dark' || storedTheme === 'light' ? storedTheme : 'dark'
     setThemeState(initialTheme)
     document.documentElement.classList.toggle('dark', initialTheme === 'dark')
   }, [])
@@ -28,7 +27,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [theme])
 
   const setTheme = (value: Theme) => setThemeState(value)
-  const toggleTheme = () => setThemeState((current) => (current === 'light' ? 'dark' : 'light'))
+  const toggleTheme = () => setThemeState((current) => (current === 'dark' ? 'light' : 'dark'))
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>

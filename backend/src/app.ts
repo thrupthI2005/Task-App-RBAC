@@ -1,59 +1,28 @@
-import express from 'express';
-import cors from 'cors';
-import dotenv from 'dotenv';
-import morgan from 'morgan';
-import routes from './routes';
-import { errorHandler } from './middlewares/error.middleware';
-import env from './config/env';
+import cors from 'cors'
+import express from 'express'
+import env from './config/env'
+import authRouter from './routes/auth.routes'
+import projectRouter from './routes/projects'
 
-dotenv.config();
+const app = express()
 
-const app = express();
+const allowedOrigins = Array.from(new Set([
+  env.CLIENT_URL,
+  env.CLIENT_URL.replace('localhost', '127.0.0.1'),
+]))
 
-const localOriginPattern = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+app.use(cors({ origin: allowedOrigins }))
+app.use(express.json())
 
-// Middleware
-app.use(
-  cors({
-    origin(origin, callback) {
-      if (!origin || origin === env.CLIENT_URL || localOriginPattern.test(origin)) {
-        callback(null, true);
-        return;
-      }
+app.use('/api/auth', authRouter)
+app.use('/api/projects', projectRouter)
 
-      callback(new Error(`Not allowed by CORS: ${origin}`));
-    },
-    credentials: true,
-  }),
-);
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use((err: unknown, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  console.error(err)
+  const message = err instanceof Error ? err.message : 'Internal server error'
+  res.status(500).json({ success: false, message })
+})
 
-// HTTP request logger
-app.use(
-  morgan(':method :url :status :res[content-length] - :response-time ms'),
-);
-
-// Health check
-app.get('/health', (_req, res) => {
-  res.status(200).json({ status: 'ok', timestamp: new Date().toISOString() });
-});
-
-// API routes
-app.use('/api', routes);
-
-// 404 handler
-app.use((_req, res) => {
-  res.status(404).json({ success: false, message: 'Route not found' });
-});
-
-// Global error handler
-app.use(errorHandler);
-
-const PORT = env.PORT;
-
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
-
-export default app;
+app.listen(env.PORT, () => {
+  console.log(`Backend listening on http://localhost:${env.PORT}`)
+})

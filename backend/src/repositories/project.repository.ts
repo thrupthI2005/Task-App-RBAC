@@ -1,55 +1,50 @@
-import pool from '../db';
-import { Project } from '../types';
+import fs from 'fs'
+import path from 'path'
+import { v4 as uuidv4 } from 'uuid'
+import { Project } from '../types'
+
+const dataDir = path.join(process.cwd(), 'data')
+const projectFile = path.join(dataDir, 'projects.json')
+
+function ensureDataDir() {
+  if (!fs.existsSync(dataDir)) {
+    fs.mkdirSync(dataDir, { recursive: true })
+  }
+
+  if (!fs.existsSync(projectFile)) {
+    fs.writeFileSync(projectFile, JSON.stringify([]), 'utf-8')
+  }
+}
+
+function readProjects(): Project[] {
+  ensureDataDir()
+  const content = fs.readFileSync(projectFile, 'utf-8')
+  try {
+    return JSON.parse(content) as Project[]
+  } catch {
+    return []
+  }
+}
+
+function writeProjects(projects: Project[]) {
+  ensureDataDir()
+  fs.writeFileSync(projectFile, JSON.stringify(projects, null, 2), 'utf-8')
+}
 
 export async function getAllProjects(): Promise<Project[]> {
-  const result = await pool.query<Project>('SELECT * FROM projects ORDER BY created_at DESC');
-  return result.rows;
+  return readProjects()
 }
 
-export async function getProjectsByUser(userId: string): Promise<Project[]> {
-  const result = await pool.query<Project>(
-    `SELECT p.* FROM projects p
-     LEFT JOIN project_members pm ON pm.project_id = p.id AND pm.user_id = $1
-     WHERE p.manager_id = $1 OR p.created_by = $1 OR pm.user_id = $1
-     ORDER BY p.created_at DESC`,
-    [userId],
-  );
-  return result.rows;
-}
-
-export async function getProjectById(id: string): Promise<Project | null> {
-  const result = await pool.query<Project>('SELECT * FROM projects WHERE id = $1', [id]);
-  return result.rows[0] || null;
-}
-
-export async function createProject(
-  name: string,
-  description: string | null,
-  managerId: string,
-  createdBy: string,
-): Promise<Project> {
-  const result = await pool.query<Project>(
-    `INSERT INTO projects (name, description, manager_id, created_by)
-     VALUES ($1, $2, $3, $4)
-     RETURNING *`,
-    [name, description, managerId, createdBy],
-  );
-  return result.rows[0];
-}
-
-export async function updateProject(
-  id: string,
-  name: string,
-  description: string | null,
-): Promise<Project | null> {
-  const result = await pool.query<Project>(
-    `UPDATE projects SET name = $1, description = $2 WHERE id = $3 RETURNING *`,
-    [name, description, id],
-  );
-  return result.rows[0] || null;
-}
-
-export async function deleteProject(id: string): Promise<boolean> {
-  const result = await pool.query('DELETE FROM projects WHERE id = $1', [id]);
-  return (result.rowCount ?? 0) > 0;
+export async function createProject(name: string, description: string): Promise<Project> {
+  const projects = readProjects()
+  const newProject: Project = {
+    id: uuidv4(),
+    name,
+    description,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  }
+  projects.push(newProject)
+  writeProjects(projects)
+  return newProject
 }

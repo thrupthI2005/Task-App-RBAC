@@ -12,7 +12,7 @@ const adminItems = [
 
 export default function Sidebar() {
   const { user, logout } = useAuth()
-  const { theme, toggleTheme } = useTheme()
+  const { theme } = useTheme()
   const navigate = useNavigate()
   const [projects, setProjects] = useState<Project[]>([])
   const [projectsOpen, setProjectsOpen] = useState(true)
@@ -27,11 +27,11 @@ export default function Sidebar() {
   }
 
   return (
-    <aside className="w-60 min-h-screen bg-white border-r border-gray-200 flex flex-col">
+    <aside className={`w-60 min-h-screen flex flex-col border-r transition-colors duration-200 ${theme === 'dark' ? 'border-slate-800 bg-slate-900 text-slate-100' : 'border-gray-200 bg-white text-slate-900'}`}>
       {/* Logo */}
-      <div className="h-16 flex items-center px-6 border-b border-gray-200 shrink-0">
+      <div className={`h-16 flex items-center px-6 border-b shrink-0 ${theme === 'dark' ? 'border-slate-800' : 'border-gray-200'}`}>
         <span className="text-lg font-bold text-primary-600">PMS</span>
-        <span className="ml-2 text-sm text-gray-500 font-medium">Project Manager</span>
+        <span className={`ml-2 text-sm font-medium ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>Project Manager</span>
       </div>
 
       {/* Nav */}
@@ -40,7 +40,11 @@ export default function Sidebar() {
           to="/dashboard"
           className={({ isActive }) =>
             `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-              isActive ? 'bg-primary-50 text-primary-600' : 'text-gray-600 hover:bg-gray-100'
+              isActive
+                ? 'bg-primary-50 text-primary-600 dark:bg-slate-800 dark:text-primary-400'
+                : theme === 'dark'
+                  ? 'text-slate-300 hover:bg-slate-800'
+                  : 'text-gray-600 hover:bg-gray-100'
             }`
           }
         >
@@ -52,7 +56,11 @@ export default function Sidebar() {
           to="/tickets"
           className={({ isActive }) =>
             `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-              isActive ? 'bg-primary-50 text-primary-600' : 'text-gray-600 hover:bg-gray-100'
+              isActive
+                ? 'bg-primary-50 text-primary-600 dark:bg-slate-800 dark:text-primary-400'
+                : theme === 'dark'
+                  ? 'text-slate-300 hover:bg-slate-800'
+                  : 'text-gray-600 hover:bg-gray-100'
             }`
           }
         >
@@ -64,7 +72,7 @@ export default function Sidebar() {
         <div>
           <button
             onClick={() => setProjectsOpen((o) => !o)}
-            className="flex items-center justify-between w-full px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors"
+            className={`flex items-center justify-between w-full px-3 py-2 rounded-lg text-sm font-medium transition-colors ${theme === 'dark' ? 'text-slate-300 hover:bg-slate-800' : 'text-gray-600 hover:bg-gray-100'}`}
           >
             <div className="flex items-center gap-3">
               <span className="text-base">◫</span>
@@ -82,7 +90,7 @@ export default function Sidebar() {
           </button>
 
           {projectsOpen && (
-            <div className="ml-3 mt-0.5 pl-3 border-l border-gray-200 space-y-0.5">
+            <div className={`ml-3 mt-0.5 pl-3 border-l space-y-0.5 ${theme === 'dark' ? 'border-slate-800' : 'border-gray-200'}`}>
               <NavLink
                 to="/projects"
                 end
@@ -103,8 +111,10 @@ export default function Sidebar() {
                   className={({ isActive }) =>
                     `flex items-center px-2 py-1.5 rounded-lg text-xs font-medium transition-colors ${
                       isActive
-                        ? 'bg-primary-50 text-primary-600'
-                        : 'text-gray-500 hover:bg-gray-100 hover:text-gray-700'
+                        ? 'bg-primary-50 text-primary-600 dark:bg-slate-800 dark:text-primary-400'
+                        : theme === 'dark'
+                          ? 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                          : 'text-gray-500 hover:bg-gray-100 hover:text-gray-700'
                     }`
                   }
                 >
@@ -117,7 +127,7 @@ export default function Sidebar() {
 
         {user?.role === 'super_admin' && (
           <>
-            <div className="pt-4 pb-1 px-3 text-xs font-semibold text-gray-400 uppercase tracking-wider">
+            <div className={`pt-4 pb-1 px-3 text-xs font-semibold uppercase tracking-wider ${theme === 'dark' ? 'text-slate-500' : 'text-gray-400'}`}>
               Admin
             </div>
             {adminItems.map((item) => (
@@ -127,8 +137,10 @@ export default function Sidebar() {
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-primary-50 text-primary-600'
-                      : 'text-gray-600 hover:bg-gray-100'
+                      ? 'bg-primary-50 text-primary-600 dark:bg-slate-800 dark:text-primary-400'
+                      : theme === 'dark'
+                        ? 'text-slate-300 hover:bg-slate-800'
+                        : 'text-gray-600 hover:bg-gray-100'
                   }`
                 }
               >
@@ -141,26 +153,20 @@ export default function Sidebar() {
       </nav>
 
       {/* User info */}
-      <div className="border-t border-gray-200 p-4 shrink-0 dark:border-slate-800">
+      <div className={`border-t p-4 shrink-0 ${theme === 'dark' ? 'border-slate-800' : 'border-gray-200'}`}>
         <div className="flex items-center gap-3 mb-3">
           <div className="w-8 h-8 rounded-full bg-primary-600 flex items-center justify-center text-white text-sm font-bold">
             {user?.name.charAt(0).toUpperCase()}
           </div>
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-gray-900 dark:text-slate-100 truncate">{user?.name}</p>
-            <p className="text-xs text-gray-500 dark:text-slate-400 capitalize">{user?.role.replace('_', ' ')}</p>
+            <p className={`text-sm font-medium truncate ${theme === 'dark' ? 'text-slate-100' : 'text-gray-900'}`}>{user?.name}</p>
+            <p className={`text-xs capitalize ${theme === 'dark' ? 'text-slate-400' : 'text-gray-500'}`}>{user?.role.replace('_', ' ')}</p>
           </div>
         </div>
         <div className="space-y-2">
           <button
-            onClick={toggleTheme}
-            className="w-full text-left text-sm text-gray-500 dark:text-slate-200 hover:text-gray-900 dark:hover:text-white px-2 py-1.5 rounded hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors"
-          >
-            {theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          </button>
-          <button
             onClick={handleLogout}
-            className="w-full text-left text-sm text-gray-500 dark:text-slate-200 hover:text-gray-900 dark:hover:text-white px-2 py-1.5 rounded hover:bg-gray-100 dark:hover:bg-slate-700 transition-colors"
+            className={`w-full text-left text-sm px-2 py-1.5 rounded transition-colors ${theme === 'dark' ? 'text-slate-200 hover:bg-slate-800 hover:text-white' : 'text-gray-500 hover:bg-gray-100 hover:text-gray-900'}`}
           >
             Sign out
           </button>

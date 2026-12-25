@@ -1,11 +1,15 @@
-import jwt from 'jsonwebtoken';
-import env from '../config/env';
-import { JwtPayload } from '../types';
+import jwt from 'jsonwebtoken'
+import env from '../config/env'
 
-export function generateToken(payload: JwtPayload): string {
-  return jwt.sign(payload, env.JWT_SECRET, { expiresIn: '7d' });
+interface TokenPayload {
+  userId: string
+  role: string
 }
 
-export function verifyToken(token: string): JwtPayload {
-  return jwt.verify(token, env.JWT_SECRET) as JwtPayload;
+export function generateToken(payload: TokenPayload): string {
+  return jwt.sign(payload, env.JWT_SECRET, { expiresIn: '7d' })
+}
+
+export function verifyToken(token: string): TokenPayload {
+  return jwt.verify(token, env.JWT_SECRET) as TokenPayload
 }
